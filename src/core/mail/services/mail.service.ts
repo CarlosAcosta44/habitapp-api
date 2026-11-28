@@ -1,69 +1,42 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
-import type { Transporter } from 'nodemailer';
 import { Resend } from 'resend';
+import {
+  buildGmailSmtpContext,
+  GmailSmtpContext,
+  trySendViaGmailSmtp,
+} from '../smtp-transport.helper';
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly resend: Resend;
-  private readonly smtpTransporter: Transporter | null;
-  private readonly gmailUser: string;
+  private readonly smtpCtx: GmailSmtpContext;
   private readonly fromEmail: string;
   private readonly frontendUrl: string;
 
   constructor(private readonly configService: ConfigService) {
-    this.gmailUser =
-      this.configService.get<string>('GMAIL_USER') || 'habitapp296@gmail.com';
-    const gmailAppPassword = (
-      this.configService.get<string>('GMAIL_APP_PASSWORD') || ''
-    )
-      .replaceAll(/\s+/g, '')
-      .trim();
-
-    if (this.gmailUser && gmailAppPassword) {
-      this.smtpTransporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 465,
-        secure: true,
-        auth: {
-          user: this.gmailUser,
-          pass: gmailAppPassword,
-        },
-      });
-    } else {
-      this.smtpTransporter = null;
-    }
-
+    this.smtpCtx = buildGmailSmtpContext(this.configService);
     const apiKey =
       this.configService.get<string>('RESEND_API_KEY') ||
       're_dummy_key_for_dev';
     this.resend = new Resend(apiKey);
     this.fromEmail =
-      this.configService.get<string>('MAIL_FROM') || this.gmailUser;
+      this.configService.get<string>('MAIL_FROM') || this.smtpCtx.gmailUser;
     this.frontendUrl =
       this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
   }
 
   private async deliverEmail(to: string, subject: string, html: string) {
-    if (this.smtpTransporter) {
-      try {
-        await this.smtpTransporter.sendMail({
-          from: `"HabitApp" <${this.gmailUser}>`,
-          to,
-          subject,
-          html,
-        });
-        this.logger.log(`Correo enviado vía Gmail SMTP a ${to}`);
-        return;
-      } catch (smtpError) {
-        const err = smtpError as Error;
-        this.logger.error(
-          `Error al enviar correo vía Gmail SMTP a ${to}: ${err.message}`,
-        );
-      }
-    }
+    const sentBySmtp = await trySendViaGmailSmtp(
+      this.smtpCtx,
+      to,
+      subject,
+      html,
+      (msg) => this.logger.log(msg),
+      (err) => this.logger.error(err),
+    );
+    if (sentBySmtp) return;
 
     try {
       await this.resend.emails.send({
