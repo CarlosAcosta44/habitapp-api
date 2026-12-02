@@ -45,3 +45,6 @@ supabase/.branches
 
 # Dist
 /dist
+
+# SonarQube local cache
+.scannerwork/

@@ -1,0 +1,106 @@
+# ==============================================================================
+# Azure Pipelines — HabitApp Backend API (NestJS 11 · Node.js 22 LTS)
+# Repositorio: HabitAppOrg/HabitApp/habitapp-api
+# ==============================================================================
+# Etapas:
+#   1. CI (develop y main): npm ci -> ESLint -> Jest + Cobertura -> Nest Build -> Artefacto release.zip
+#   2. CD (solo en main cuando AZURE_SERVICE_CONNECTION está configurada): Despliegue a Azure Web App `habitapp-api`
+# ==============================================================================
+
+trigger:
+  branches:
+    include:
+      - develop
+      - main
+
+pr:
+  branches:
+    include:
+      - develop
+      - main
+
+variables:
+  NODE_VERSION: '22.x'
+  AZURE_WEBAPP_NAME: 'habitapp-api'
+  # Opcional: define AZURE_SERVICE_CONNECTION en Azure DevOps -> Pipelines -> Variables
+  # para habilitar el despliegue automático desde la rama main hacia Azure App Service.
+
+stages:
+  - stage: CI_Build_Test
+    displayName: 'CI — Lint, Pruebas Unitarias, Cobertura y Build'
+    jobs:
+      - job: BuildAndTest
+        displayName: 'Validar y empaquetar habitapp-api'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: NodeTool@0
+            displayName: 'Configurar Node.js $(NODE_VERSION)'
+            inputs:
+              versionSpec: '$(NODE_VERSION)'
+
+          - script: npm ci --ignore-scripts
+            displayName: 'Instalar dependencias (npm ci)'
+
+          - script: npm run lint
+            displayName: 'Análisis estático (ESLint)'
+
+          - script: npm run test:cov
+            displayName: 'Ejecutar pruebas unitarias y cobertura (Jest — 130 tests)'
+            env:
+              PORT: '4000'
+              NODE_ENV: 'test'
+              FRONTEND_URL: 'http://localhost:3000'
+              SUPABASE_URL: 'https://example.supabase.co'
+              SUPABASE_SERVICE_ROLE_KEY: 'ci-dummy-service-role-key'
+              JWT_SECRET: 'ci-dummy-jwt-secret-key-minimum-32-chars'
+              JWT_ACCESS_SECRET: 'ci-dummy-jwt-secret-key-minimum-32-chars'
+              JWT_REFRESH_SECRET: 'ci-dummy-jwt-refresh-secret-key-32-chars'
+              RESEND_API_KEY: 're_dummy_key_for_ci'
+              MAIL_FROM: 'test@habitapp.dev'
+
+          - script: npm run build
+            displayName: 'Compilar TypeScript (nest build)'
+
+          - script: zip -r "$(Build.ArtifactStagingDirectory)/release.zip" . -x "*.git*" -x "src/*" -x "test/*" -x "coverage/*"
+            displayName: 'Empaquetar artefacto de despliegue (release.zip)'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publicar artefacto release.zip'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)/release.zip'
+              ArtifactName: 'habitapp-api-drop'
+              publishLocation: 'Container'
+
+  - stage: CD_Deploy_Azure
+    displayName: 'CD — Despliegue a Azure App Service (habitapp-api)'
+    dependsOn: CI_Build_Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['AZURE_SERVICE_CONNECTION'], ''))
+    jobs:
+      - deployment: DeployWebApp
+        displayName: 'Publicar en Azure Web App (habitapp-rg)'
+        environment: 'Production'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@1
+                  displayName: 'Descargar artefacto release.zip'
+                  inputs:
+                    buildType: 'current'
+                    downloadType: 'single'
+                    artifactName: 'habitapp-api-drop'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - task: AzureWebApp@1
+                  displayName: 'Desplegar en Azure Web App habitapp-api'
+                  inputs:
+                    azureSubscription: '$(AZURE_SERVICE_CONNECTION)'
+                    appType: 'webAppLinux'
+                    appName: '$(AZURE_WEBAPP_NAME)'
+                    package: '$(System.ArtifactsDirectory)/habitapp-api-drop/release.zip'
+                    runtimeStack: 'NODE|22-lts'
+                    startUpCommand: 'npm run start:prod'
+
