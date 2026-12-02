@@ -1,0 +1,44 @@
+# .github/workflows/respaldo.yml — Respaldo automático diario de HabitApp (TR-01)
+name: Respaldo diario HabitApp
+
+on:
+  schedule:
+    - cron: '0 7 * * *'        # 02:00 hora Colombia (UTC-5)
+  workflow_dispatch:
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df2333a02d0b41f68a6842a42f32fb434ab5f864 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Ejecutar respaldo completo (BD + Storage + AES-256 + SHA-256)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          AZ_STORAGE_ACCOUNT: ${{ secrets.AZ_STORAGE_ACCOUNT }}
+          AZ_STORAGE_KEY: ${{ secrets.AZ_STORAGE_KEY }}
+          CONSERVAR: '1'
+        run: bash scripts/respaldo_bd.sh
+
+      - name: Guardar copia cifrada como artefacto (retención 7 días)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: |
+            /tmp/respaldos/*.enc
+            /tmp/respaldos/*.sha256
+            /tmp/respaldos/manifiesto_*.json
+          retention-days: 7
+
