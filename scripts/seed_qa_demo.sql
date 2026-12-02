@@ -272,3 +272,4 @@ BEGIN
   RAISE NOTICE '✅ Seed QA completado exitosamente para Usuario (%), Entrenador (%) y Admin (%).',
     v_email_usuario, v_email_entrenador, v_email_admin;
 END $$;
+
