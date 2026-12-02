@@ -630,159 +630,6 @@ GRANT USAGE ON SCHEMA seguimiento TO service_role;
 
 
 --
--- Name: FUNCTION foro_esta_abierto(p_idforo uuid); Type: ACL; Schema: comunidad; Owner: postgres
---
-
-GRANT ALL ON FUNCTION comunidad.foro_esta_abierto(p_idforo uuid) TO anon;
-GRANT ALL ON FUNCTION comunidad.foro_esta_abierto(p_idforo uuid) TO authenticated;
-GRANT ALL ON FUNCTION comunidad.foro_esta_abierto(p_idforo uuid) TO service_role;
-
-
---
--- Name: FUNCTION total_reacciones_foro(p_idforo uuid); Type: ACL; Schema: comunidad; Owner: postgres
---
-
-GRANT ALL ON FUNCTION comunidad.total_reacciones_foro(p_idforo uuid) TO anon;
-GRANT ALL ON FUNCTION comunidad.total_reacciones_foro(p_idforo uuid) TO authenticated;
-GRANT ALL ON FUNCTION comunidad.total_reacciones_foro(p_idforo uuid) TO service_role;
-
-
---
--- Name: FUNCTION tr_func_notif_coment(); Type: ACL; Schema: comunidad; Owner: postgres
---
-
-GRANT ALL ON FUNCTION comunidad.tr_func_notif_coment() TO anon;
-GRANT ALL ON FUNCTION comunidad.tr_func_notif_coment() TO authenticated;
-GRANT ALL ON FUNCTION comunidad.tr_func_notif_coment() TO service_role;
-
-
---
--- Name: FUNCTION es_admin(); Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT ALL ON FUNCTION gestion.es_admin() TO anon;
-GRANT ALL ON FUNCTION gestion.es_admin() TO authenticated;
-GRANT ALL ON FUNCTION gestion.es_admin() TO service_role;
-
-
---
--- Name: FUNCTION get_nivel_usuario(p_puntos integer); Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT ALL ON FUNCTION gestion.get_nivel_usuario(p_puntos integer) TO anon;
-GRANT ALL ON FUNCTION gestion.get_nivel_usuario(p_puntos integer) TO authenticated;
-GRANT ALL ON FUNCTION gestion.get_nivel_usuario(p_puntos integer) TO service_role;
-
-
---
--- Name: FUNCTION get_total_usuarios(); Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT ALL ON FUNCTION gestion.get_total_usuarios() TO anon;
-GRANT ALL ON FUNCTION gestion.get_total_usuarios() TO authenticated;
-GRANT ALL ON FUNCTION gestion.get_total_usuarios() TO service_role;
-
-
---
--- Name: FUNCTION tr_func_sumar_total(); Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT ALL ON FUNCTION gestion.tr_func_sumar_total() TO anon;
-GRANT ALL ON FUNCTION gestion.tr_func_sumar_total() TO authenticated;
-GRANT ALL ON FUNCTION gestion.tr_func_sumar_total() TO service_role;
-
-
---
--- Name: FUNCTION tr_func_touch_interaccion(); Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT ALL ON FUNCTION gestion.tr_func_touch_interaccion() TO anon;
-GRANT ALL ON FUNCTION gestion.tr_func_touch_interaccion() TO authenticated;
-GRANT ALL ON FUNCTION gestion.tr_func_touch_interaccion() TO service_role;
-
-
---
--- Name: FUNCTION calcular_racha_actual(p_idhabito uuid); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.calcular_racha_actual(p_idhabito uuid) TO anon;
-GRANT ALL ON FUNCTION seguimiento.calcular_racha_actual(p_idhabito uuid) TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.calcular_racha_actual(p_idhabito uuid) TO service_role;
-
-
---
--- Name: FUNCTION es_entrenador(); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.es_entrenador() TO anon;
-GRANT ALL ON FUNCTION seguimiento.es_entrenador() TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.es_entrenador() TO service_role;
-
-
---
--- Name: FUNCTION es_entrenador_de(p_id_usuario uuid); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.es_entrenador_de(p_id_usuario uuid) TO anon;
-GRANT ALL ON FUNCTION seguimiento.es_entrenador_de(p_id_usuario uuid) TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.es_entrenador_de(p_id_usuario uuid) TO service_role;
-
-
---
--- Name: FUNCTION es_habito_vigente(p_idhabito uuid); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.es_habito_vigente(p_idhabito uuid) TO anon;
-GRANT ALL ON FUNCTION seguimiento.es_habito_vigente(p_idhabito uuid) TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.es_habito_vigente(p_idhabito uuid) TO service_role;
-
-
---
--- Name: FUNCTION get_nombre_entrenador(p_idusuario uuid); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.get_nombre_entrenador(p_idusuario uuid) TO anon;
-GRANT ALL ON FUNCTION seguimiento.get_nombre_entrenador(p_idusuario uuid) TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.get_nombre_entrenador(p_idusuario uuid) TO service_role;
-
-
---
--- Name: FUNCTION tasa_cumplimiento_30d(p_idusuario uuid); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.tasa_cumplimiento_30d(p_idusuario uuid) TO anon;
-GRANT ALL ON FUNCTION seguimiento.tasa_cumplimiento_30d(p_idusuario uuid) TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.tasa_cumplimiento_30d(p_idusuario uuid) TO service_role;
-
-
---
--- Name: FUNCTION tr_func_limite_habitos(); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.tr_func_limite_habitos() TO anon;
-GRANT ALL ON FUNCTION seguimiento.tr_func_limite_habitos() TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.tr_func_limite_habitos() TO service_role;
-
-
---
--- Name: FUNCTION tr_func_proteger_cat(); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.tr_func_proteger_cat() TO anon;
-GRANT ALL ON FUNCTION seguimiento.tr_func_proteger_cat() TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.tr_func_proteger_cat() TO service_role;
-
-
---
--- Name: FUNCTION tr_func_validar_fechas(); Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT ALL ON FUNCTION seguimiento.tr_func_validar_fechas() TO anon;
-GRANT ALL ON FUNCTION seguimiento.tr_func_validar_fechas() TO authenticated;
-GRANT ALL ON FUNCTION seguimiento.tr_func_validar_fechas() TO service_role;
-
-
---
 -- Name: TABLE administrador_articulo; Type: ACL; Schema: comunidad; Owner: postgres
 --
 
@@ -900,24 +747,6 @@ GRANT ALL ON TABLE comunidad.usuario_tarea_progreso TO service_role;
 
 
 --
--- Name: TABLE vista_articulos_trending; Type: ACL; Schema: comunidad; Owner: postgres
---
-
-GRANT SELECT ON TABLE comunidad.vista_articulos_trending TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE comunidad.vista_articulos_trending TO authenticated;
-GRANT ALL ON TABLE comunidad.vista_articulos_trending TO service_role;
-
-
---
--- Name: TABLE vista_resumen_actividad; Type: ACL; Schema: comunidad; Owner: postgres
---
-
-GRANT SELECT ON TABLE comunidad.vista_resumen_actividad TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE comunidad.vista_resumen_actividad TO authenticated;
-GRANT ALL ON TABLE comunidad.vista_resumen_actividad TO service_role;
-
-
---
 -- Name: TABLE administradores; Type: ACL; Schema: gestion; Owner: postgres
 --
 
@@ -948,8 +777,8 @@ GRANT ALL ON TABLE gestion.historial_puntos TO service_role;
 -- Name: TABLE identidades; Type: ACL; Schema: gestion; Owner: postgres
 --
 
-GRANT SELECT ON TABLE gestion.identidades TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE gestion.identidades TO authenticated;
+GRANT ALL ON TABLE gestion.identidades TO service_role;
 
 
 --
@@ -974,8 +803,7 @@ GRANT ALL ON TABLE gestion.notificaciones TO service_role;
 -- Name: TABLE refresh_tokens; Type: ACL; Schema: gestion; Owner: postgres
 --
 
-GRANT SELECT ON TABLE gestion.refresh_tokens TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE gestion.refresh_tokens TO authenticated;
+GRANT ALL ON TABLE gestion.refresh_tokens TO service_role;
 
 
 --
@@ -1009,26 +837,7 @@ GRANT ALL ON TABLE gestion.usuarios TO service_role;
 -- Name: TABLE verificacion_tokens; Type: ACL; Schema: gestion; Owner: postgres
 --
 
-GRANT SELECT ON TABLE gestion.verificacion_tokens TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE gestion.verificacion_tokens TO authenticated;
-
-
---
--- Name: TABLE vista_ranking; Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT SELECT ON TABLE gestion.vista_ranking TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE gestion.vista_ranking TO authenticated;
-GRANT ALL ON TABLE gestion.vista_ranking TO service_role;
-
-
---
--- Name: TABLE vista_resumen_ranking; Type: ACL; Schema: gestion; Owner: postgres
---
-
-GRANT SELECT ON TABLE gestion.vista_resumen_ranking TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE gestion.vista_resumen_ranking TO authenticated;
-GRANT ALL ON TABLE gestion.vista_resumen_ranking TO service_role;
+GRANT ALL ON TABLE gestion.verificacion_tokens TO service_role;
 
 
 --
@@ -1122,47 +931,12 @@ GRANT ALL ON TABLE seguimiento.usuario_rutina TO service_role;
 
 
 --
--- Name: TABLE vista_auditoria_habitos; Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT SELECT ON TABLE seguimiento.vista_auditoria_habitos TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE seguimiento.vista_auditoria_habitos TO authenticated;
-GRANT ALL ON TABLE seguimiento.vista_auditoria_habitos TO service_role;
-
-
---
--- Name: TABLE vista_dashboard_usuario; Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT SELECT ON TABLE seguimiento.vista_dashboard_usuario TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE seguimiento.vista_dashboard_usuario TO authenticated;
-GRANT ALL ON TABLE seguimiento.vista_dashboard_usuario TO service_role;
-
-
---
--- Name: TABLE vista_progreso_semanal; Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT SELECT ON TABLE seguimiento.vista_progreso_semanal TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE seguimiento.vista_progreso_semanal TO authenticated;
-GRANT ALL ON TABLE seguimiento.vista_progreso_semanal TO service_role;
-
-
---
--- Name: TABLE vista_stats_categorias; Type: ACL; Schema: seguimiento; Owner: postgres
---
-
-GRANT SELECT ON TABLE seguimiento.vista_stats_categorias TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE seguimiento.vista_stats_categorias TO authenticated;
-GRANT ALL ON TABLE seguimiento.vista_stats_categorias TO service_role;
-
-
---
 -- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: comunidad; Owner: postgres
 --
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA comunidad GRANT SELECT ON TABLES TO anon;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA comunidad GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA comunidad GRANT ALL ON TABLES TO service_role;
 
 
 --
@@ -1171,6 +945,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA comunidad GRANT SELECT,INSE
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA gestion GRANT SELECT ON TABLES TO anon;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA gestion GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA gestion GRANT ALL ON TABLES TO service_role;
 
 
 --
@@ -1179,28 +954,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA gestion GRANT SELECT,INSERT
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA seguimiento GRANT SELECT ON TABLES TO anon;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA seguimiento GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO authenticated;
-
-
---
--- PostgreSQL database dump complete
---
-
-\unrestrict c2qcWiBN0LgOUI6sINhlixH91Xmd2LaLADcZCM46XfcTaL1SGDnXPDzYb6IJiWU
-
-
-
-
---
--- Name: refresh_tokens; Type: TABLE; Schema: gestion; Owner: postgres
---
-CREATE TABLE gestion.refresh_tokens (
-    idtoken uuid DEFAULT gen_random_uuid() NOT NULL,
-    idusuario uuid NOT NULL,
-    token character varying(255) NOT NULL,
-    expiracion timestamp without time zone NOT NULL,
-    revocado boolean DEFAULT false,
-    fechacreacion timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT refresh_tokens_pkey PRIMARY KEY (idtoken),
-    CONSTRAINT refresh_tokens_token_key UNIQUE (token),
-    CONSTRAINT refresh_tokens_idusuario_fkey FOREIGN KEY (idusuario) REFERENCES gestion.usuarios(idusuario) ON DELETE CASCADE
-);
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA seguimiento GRANT ALL ON TABLES TO service_role;
