@@ -1,10 +1,13 @@
-import * as Sentry from '@sentry/nestjs';
-
-// Initialize Sentry before the application starts
-Sentry.init({
-  dsn: process.env.SENTRY_DSN || 'https://placeholder@o0.ingest.sentry.io/0',
-  tracesSampleRate: 1.0,
-});
+// Initialize Sentry only in production with a valid DSN
+const sentryDsn = process.env.SENTRY_DSN;
+if (process.env.NODE_ENV === 'production' && sentryDsn && !sentryDsn.includes('placeholder')) {
+   
+  const Sentry = require('@sentry/nestjs');
+  Sentry.init({
+    dsn: sentryDsn,
+    tracesSampleRate: 0.1,
+  });
+}
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
@@ -12,7 +15,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import * as dns from 'dns';
+import * as dns from 'node:dns';
 
 // Fix Node 18+ fetch timeouts due to IPv6 preference
 dns.setDefaultResultOrder('ipv4first');
@@ -32,8 +35,43 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
 
   // CORS
+  const configuredOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+    : [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:5173',
+        'http://127.0.0.1:3000',
+        'https://habitapp-three.vercel.app',
+        'https://habitapp.io',
+      ];
+
+  if (process.env.FRONTEND_URL && !configuredOrigins.includes(process.env.FRONTEND_URL)) {
+    configuredOrigins.push(process.env.FRONTEND_URL);
+  }
+
   app.enableCors({
-    origin: true, // Permite cualquier origen (útil para puertos aleatorios de Flutter Web)
+    origin: (
+      requestOrigin: string | undefined,
+      callback: (err: Error | null, origin?: boolean) => void,
+    ) => {
+      // Permitir peticiones sin origen (apps móviles nativas o herramientas locales)
+      if (!requestOrigin) {
+        callback(null, true);
+        return;
+      }
+
+      const isAllowedOrigin = configuredOrigins.includes(requestOrigin);
+      const isLocalDev =
+        process.env.NODE_ENV !== 'production' &&
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin);
+
+      if (isAllowedOrigin || isLocalDev) {
+        callback(null, true);
+      } else {
+        callback(new Error('Petición bloqueada por política CORS'));
+      }
+    },
     credentials: true,
   });
 
@@ -85,7 +123,7 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
-      operationsSorter: 'alpha',
+      
     },
   });
 
@@ -93,5 +131,5 @@ async function bootstrap() {
   await app.listen(port);
   console.log(`Application is running on: http://localhost:${port}/api/v1`);
 }
-bootstrap();
+void bootstrap();
 

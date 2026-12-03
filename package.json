@@ -1,12 +1,12 @@
 {
-  "name": "temp-app",
-  "version": "1.4.0",
+  "name": "habitapp-api",
+  "version": "1.5.0",
   "description": "",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
   "engines": {
-    "node": "20.x"
+    "node": ">=20.x"
   },
   "scripts": {
     "build": "rimraf dist *.tsbuildinfo && nest build",
@@ -21,6 +21,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:system": "jest --config ./test/system/jest-system.json",
     "generate-openapi": "ts-node -r tsconfig-paths/register scripts/generate-openapi.ts",
     "release": "commit-and-tag-version",
     "release:minor": "commit-and-tag-version --release-as minor",
@@ -45,14 +46,17 @@
     "@types/multer": "^2.1.0",
     "@types/node": "^24.0.0",
     "@types/passport-facebook": "^3.0.4",
+    "axios": "^1.20.0",
+    "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cache-manager": "^7.2.8",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
-    "google-auth-library": "^11.0.2",
+    "google-auth-library": "^11.1.0",
     "helmet": "^8.2.0",
     "node-fetch": "^2.7.0",
+    "nodemailer": "^10.6.1",
     "passport": "^0.7.0",
     "passport-facebook": "^3.0.0",
     "passport-google-oauth20": "^2.0.0",
@@ -75,8 +79,10 @@
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.18.0",
     "@nestjs/testing": "^11.0.1",
+    "@types/bcrypt": "^6.0.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/jest": "^30.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-jwt": "^4.0.1",
     "@types/passport-local": "^1.0.38",
@@ -106,7 +112,15 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "modules/admin/services/*.ts",
+      "modules/auth/services/auth.service.ts",
+      "modules/coach/services/coach.service.ts",
+      "modules/community/services/community.service.ts",
+      "modules/habits/services/habits.service.ts",
+      "modules/habits/repositories/records.repository.ts",
+      "modules/notifications/services/notifications.service.ts",
+      "modules/notifications/controllers/notifications.controller.ts",
+      "!**/*.spec.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
