@@ -124,6 +124,80 @@ export class HabitsRepository {
     return (data ?? []).map((row: RawHabito) => this.mapToDomain(row));
   }
 
+  private calculateStreakMetrics(
+    fechasCompletadas: string[],
+    hoy: string,
+    diasSemana?: number[] | null,
+  ): { rachaActual: number; mejorRacha: number } {
+    const validDates = fechasCompletadas.filter(
+      (f): f is string => typeof f === 'string' && f.length >= 10 && f <= hoy,
+    );
+    if (validDates.length === 0) {
+      return { rachaActual: 0, mejorRacha: 0 };
+    }
+
+    const scheduledDays =
+      Array.isArray(diasSemana) && diasSemana.length > 0
+        ? diasSemana
+        : [1, 2, 3, 4, 5, 6, 7];
+
+    const esDiaProgramado = (fechaStr: string): boolean => {
+      const [y, m, d] = fechaStr.split('-').map(Number);
+      const jsDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      const isoDay = jsDay === 0 ? 7 : jsDay;
+      return scheduledDays.includes(isoDay);
+    };
+
+    const getDiaProgramadoAnterior = (fechaStr: string): string => {
+      const [y, m, d] = fechaStr.split('-').map(Number);
+      let cur = new Date(Date.UTC(y, m - 1, d) - 86400000);
+      for (let i = 0; i < 7; i++) {
+        const iso = cur.toISOString().split('T')[0];
+        if (esDiaProgramado(iso)) return iso;
+        cur = new Date(cur.getTime() - 86400000);
+      }
+      return cur.toISOString().split('T')[0];
+    };
+
+    const fechasSet = new Set(validDates);
+    const sortedDesc = [...fechasSet].sort((a, b) => b.localeCompare(a));
+    const registroMasReciente = sortedDesc[0];
+
+    const hoyEsProgramado = esDiaProgramado(hoy);
+    const ultimoProgramadoRequerido = hoyEsProgramado
+      ? hoy
+      : getDiaProgramadoAnterior(hoy);
+    const penultimoProgramadoRequerido = getDiaProgramadoAnterior(
+      ultimoProgramadoRequerido,
+    );
+
+    const estaRachaViva =
+      registroMasReciente === ultimoProgramadoRequerido ||
+      (hoyEsProgramado && registroMasReciente === penultimoProgramadoRequerido);
+
+    let rachaActual = 0;
+    if (estaRachaViva) {
+      let fechaEval = registroMasReciente;
+      while (fechasSet.has(fechaEval)) {
+        rachaActual++;
+        fechaEval = getDiaProgramadoAnterior(fechaEval);
+      }
+    }
+
+    let mejorRacha = 0;
+    for (const fecha of fechasSet) {
+      let racha = 1;
+      let prev = getDiaProgramadoAnterior(fecha);
+      while (fechasSet.has(prev)) {
+        racha++;
+        prev = getDiaProgramadoAnterior(prev);
+      }
+      if (racha > mejorRacha) mejorRacha = racha;
+    }
+
+    return { rachaActual, mejorRacha };
+  }
+
   async findByUserIdWithRecordToday(userId: string, tzOffset: number = 0) {
     // Calculamos el 'hoy' respetando la zona horaria del usuario
     const hoy = this.getLocalHoy(tzOffset);
@@ -157,20 +231,12 @@ export class HabitsRepository {
         .filter((r: any) => r.completado)
         .map((r: any) => r.fecha);
 
-      // Calcular racha actual
-      const sortedRegistros = [...registros].sort((a: any, b: any) => 
-        new Date(b.fecha).getTime() - new Date(a.fecha).getTime()
+      // Calcular racha actual validando continuidad de días programados hasta hoy/ayer
+      const { rachaActual } = this.calculateStreakMetrics(
+        fechasCompletadas,
+        hoy,
+        row.dias_semana,
       );
-      
-      let rachaActual = 0;
-      let checkingCurrentStreak = true;
-      for (const record of sortedRegistros) {
-        if (record.completado) {
-          if (checkingCurrentStreak) rachaActual++;
-        } else {
-          checkingCurrentStreak = false;
-        }
-      }
 
       return {
         ...this.mapToDomain(row),
@@ -272,33 +338,16 @@ export class HabitsRepository {
       );
     }
 
-    // Calcular estadísticas
-    let rachaActual = 0;
-    let mejorRacha = 0;
-    let totalCumplido = 0;
-    let currentStreak = 0;
-
-    // Los records vienen ordenados de más reciente a más antiguo
-    // Para calcular racha actual, revisamos desde el principio (fechas recientes)
-    let checkingCurrentStreak = true;
-    for (const record of records) {
-      if (record.completado) {
-        if (checkingCurrentStreak) rachaActual++;
-        totalCumplido++;
-      } else {
-        checkingCurrentStreak = false;
-      }
-    }
-
-    // Para calcular mejor racha, necesitamos iterar en orden cronológico (de antiguo a reciente), o simplemente hacerlo aquí
-    for (let i = records.length - 1; i >= 0; i--) {
-      if (records[i].completado) {
-        currentStreak++;
-        if (currentStreak > mejorRacha) mejorRacha = currentStreak;
-      } else {
-        currentStreak = 0;
-      }
-    }
+    // Calcular estadísticas respetando continuidad real de fechas hasta hoy/ayer
+    const completedDates = (records ?? [])
+      .filter((r: any) => r.completado)
+      .map((r: any) => r.fecha as string);
+    const totalCumplido = completedDates.length;
+    const hoy = this.getLocalHoy(0);
+    const { rachaActual, mejorRacha } = this.calculateStreakMetrics(
+      completedDates,
+      hoy,
+    );
 
     // Obtener los últimos 7 días (historialReciente)
     // Asumimos que los registros se crean uno por día, tomamos los primeros 7 (que son los más recientes por el order descending)

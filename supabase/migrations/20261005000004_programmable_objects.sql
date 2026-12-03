@@ -496,7 +496,7 @@ SET default_table_access_method = heap;
 -- Name: vista_articulos_trending; Type: VIEW; Schema: comunidad; Owner: postgres
 --
 
-CREATE VIEW comunidad.vista_articulos_trending AS
+CREATE VIEW comunidad.vista_articulos_trending WITH (security_invoker = true) AS
  SELECT a.titulo,
     count(r.idreaccion) AS popularidad
    FROM (comunidad.articulos a
@@ -512,7 +512,7 @@ ALTER VIEW comunidad.vista_articulos_trending OWNER TO postgres;
 -- Name: vista_resumen_actividad; Type: VIEW; Schema: comunidad; Owner: postgres
 --
 
-CREATE VIEW comunidad.vista_resumen_actividad AS
+CREATE VIEW comunidad.vista_resumen_actividad WITH (security_invoker = true) AS
  SELECT f.titulo,
     count(DISTINCT c.idcomentario) AS comentarios,
     count(DISTINCT uf.idusuario) AS miembros
@@ -528,7 +528,7 @@ ALTER VIEW comunidad.vista_resumen_actividad OWNER TO postgres;
 -- Name: vista_ranking; Type: VIEW; Schema: gestion; Owner: postgres
 --
 
-CREATE VIEW gestion.vista_ranking AS
+CREATE VIEW gestion.vista_ranking WITH (security_invoker = true) AS
  SELECT row_number() OVER (ORDER BY puntostotales DESC) AS posicion,
     idusuario,
     nombre,
@@ -546,7 +546,7 @@ ALTER VIEW gestion.vista_ranking OWNER TO postgres;
 -- Name: vista_resumen_ranking; Type: VIEW; Schema: gestion; Owner: postgres
 --
 
-CREATE VIEW gestion.vista_resumen_ranking AS
+CREATE VIEW gestion.vista_resumen_ranking WITH (security_invoker = true) AS
  SELECT idusuario,
     nombre,
     puntostotales,
@@ -561,7 +561,7 @@ ALTER VIEW gestion.vista_resumen_ranking OWNER TO postgres;
 -- Name: vista_auditoria_habitos; Type: VIEW; Schema: seguimiento; Owner: postgres
 --
 
-CREATE VIEW seguimiento.vista_auditoria_habitos AS
+CREATE VIEW seguimiento.vista_auditoria_habitos WITH (security_invoker = true) AS
  SELECT idhabito,
     nombre,
     descripcion,
@@ -581,7 +581,7 @@ ALTER VIEW seguimiento.vista_auditoria_habitos OWNER TO postgres;
 -- Name: vista_dashboard_usuario; Type: VIEW; Schema: seguimiento; Owner: postgres
 --
 
-CREATE VIEW seguimiento.vista_dashboard_usuario AS
+CREATE VIEW seguimiento.vista_dashboard_usuario WITH (security_invoker = true) AS
  SELECT idusuario,
     nombre,
     puntostotales,
@@ -595,7 +595,7 @@ ALTER VIEW seguimiento.vista_dashboard_usuario OWNER TO postgres;
 -- Name: vista_progreso_semanal; Type: VIEW; Schema: seguimiento; Owner: postgres
 --
 
-CREATE VIEW seguimiento.vista_progreso_semanal AS
+CREATE VIEW seguimiento.vista_progreso_semanal WITH (security_invoker = true) AS
  SELECT h.nombre,
     count(r.idregistro) AS completados
    FROM (seguimiento.habitos h
@@ -610,7 +610,7 @@ ALTER VIEW seguimiento.vista_progreso_semanal OWNER TO postgres;
 -- Name: vista_stats_categorias; Type: VIEW; Schema: seguimiento; Owner: postgres
 --
 
-CREATE VIEW seguimiento.vista_stats_categorias AS
+CREATE VIEW seguimiento.vista_stats_categorias WITH (security_invoker = true) AS
  SELECT c.nombre,
     count(h.idhabito) AS total
    FROM (seguimiento.categorias_habitos c
@@ -619,13 +619,6 @@ CREATE VIEW seguimiento.vista_stats_categorias AS
 
 
 ALTER VIEW seguimiento.vista_stats_categorias OWNER TO postgres;
-
---
--- Name: usuarios trigger_sync_rol_auth; Type: TRIGGER; Schema: gestion; Owner: postgres
---
-
-CREATE TRIGGER trigger_sync_rol_auth AFTER INSERT OR UPDATE OF idrol ON gestion.usuarios FOR EACH ROW EXECUTE FUNCTION gestion.sync_rol_a_auth();
-
 
 --
 -- Name: habitos tr_validar_fechas; Type: TRIGGER; Schema: seguimiento; Owner: postgres
@@ -646,5 +639,42 @@ CREATE TRIGGER trigger_aplicar_puntos AFTER INSERT OR UPDATE ON seguimiento.regi
 --
 
 CREATE TRIGGER trigger_asignar_puntos BEFORE INSERT OR UPDATE ON seguimiento.registro_habitos FOR EACH ROW EXECUTE FUNCTION seguimiento.asignar_puntos_ganados();
+
+/*====================================================
+  PERMISOS (GRANTS) SOBRE FUNCIONES Y VISTAS
+====================================================*/
+
+GRANT ALL ON FUNCTION comunidad.foro_esta_abierto(p_idforo uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION comunidad.total_reacciones_foro(p_idforo uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION comunidad.tr_func_notif_coment() TO anon, authenticated, service_role;
+
+GRANT ALL ON FUNCTION gestion.es_admin() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION gestion.get_nivel_usuario(p_puntos integer) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION gestion.get_total_usuarios() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION gestion.tr_func_sumar_total() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION gestion.tr_func_touch_interaccion() TO anon, authenticated, service_role;
+
+GRANT ALL ON FUNCTION seguimiento.aplicar_puntos_usuario() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.asignar_puntos_ganados() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.calcular_racha_actual(p_idhabito uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.es_entrenador() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.es_entrenador_de(p_id_usuario uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.es_habito_vigente(p_idhabito uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.get_nombre_entrenador(p_idusuario uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.tasa_cumplimiento_30d(p_idusuario uuid) TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.tr_func_limite_habitos() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.tr_func_proteger_cat() TO anon, authenticated, service_role;
+GRANT ALL ON FUNCTION seguimiento.tr_func_validar_fechas() TO anon, authenticated, service_role;
+
+-- Vistas con security_invoker = true (solo lectura para roles autorizados; respetan RLS de las tablas base)
+GRANT SELECT ON TABLE comunidad.vista_articulos_trending TO anon, authenticated, service_role;
+GRANT SELECT ON TABLE comunidad.vista_resumen_actividad TO anon, authenticated, service_role;
+GRANT SELECT ON TABLE gestion.vista_ranking TO authenticated, service_role;
+GRANT SELECT ON TABLE gestion.vista_resumen_ranking TO authenticated, service_role;
+GRANT SELECT ON TABLE seguimiento.vista_auditoria_habitos TO authenticated, service_role;
+GRANT SELECT ON TABLE seguimiento.vista_dashboard_usuario TO authenticated, service_role;
+GRANT SELECT ON TABLE seguimiento.vista_progreso_semanal TO authenticated, service_role;
+GRANT SELECT ON TABLE seguimiento.vista_stats_categorias TO anon, authenticated, service_role;
+
 
 
