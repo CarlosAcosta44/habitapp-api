@@ -378,5 +378,31 @@ describe('AuthService (UT-001 a UT-020)', () => {
       );
       expect(res.message).toBe('Contraseña actualizada exitosamente');
     });
+
+    // 21
+    it('UT-021: changePassword_UsuarioAutenticado_ValidaClaveActualYActualizaHash', async () => {
+      const currentHash = await bcrypt.hash('OldPass123*', 10);
+      userRepository.findById.mockResolvedValue({
+        idusuario: 'user-1',
+        email: 'user@habitapp.com',
+        password_hash: currentHash,
+      });
+
+      await expect(
+        service.changePassword('user-1', 'NewPass2026*', 'WrongPass'),
+      ).rejects.toThrow(BadRequestException);
+
+      userRepository.update.mockResolvedValue(true);
+      const okRes = await service.changePassword(
+        'user-1',
+        'NewPass2026*',
+        'OldPass123*',
+      );
+      expect(userRepository.update).toHaveBeenCalledWith(
+        'user-1',
+        expect.objectContaining({ password_hash: expect.any(String) }),
+      );
+      expect(okRes.message).toBe('Contraseña actualizada exitosamente');
+    });
   });
 });
