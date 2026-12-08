@@ -110,4 +110,17 @@ export class AuthController {
   async updatePassword(@Body('token') token: string, @Body('newPassword') newPassword: string) {
     return this.authService.updatePassword(token, newPassword);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Put('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cambiar contraseña del usuario autenticado' })
+  async changePassword(
+    @Req() req: any,
+    @Body('newPassword') newPassword: string,
+    @Body('currentPassword') currentPassword?: string,
+  ) {
+    return this.authService.changePassword(req.user.userId, newPassword, currentPassword);
+  }
 }
