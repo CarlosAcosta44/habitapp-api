@@ -245,4 +245,29 @@ export class AuthService {
       throw new UnauthorizedException('El enlace expiró o es inválido');
     }
   }
+
+  async changePassword(userId: string, newPassword: string, currentPassword?: string) {
+    if (!newPassword || newPassword.length < 6) {
+      throw new BadRequestException('La nueva contraseña debe tener al menos 6 caracteres');
+    }
+
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException('Usuario no encontrado');
+    }
+
+    if (user.password_hash) {
+      if (!currentPassword) {
+        throw new BadRequestException('Debes ingresar tu contraseña actual');
+      }
+      const isValid = await bcrypt.compare(currentPassword, user.password_hash);
+      if (!isValid) {
+        throw new BadRequestException('La contraseña actual es incorrecta');
+      }
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await this.userRepository.update(user.idusuario, { password_hash: hashedPassword });
+    return { message: 'Contraseña actualizada exitosamente' };
+  }
 }

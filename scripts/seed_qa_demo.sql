@@ -11,9 +11,9 @@
 DO $$
 DECLARE
   -- ── SOLO EDITA ESTOS 3 CORREOS ────────────────────────────────────────────
-  v_email_usuario    TEXT := 'usuario.demo@habitapp.com';
-  v_email_entrenador TEXT := 'entrenador.demo@habitapp.com';
-  v_email_admin      TEXT := 'admin.demo@habitapp.com';
+  v_email_usuario    TEXT := 'carlosacosta12007@gmail.com';
+  v_email_entrenador TEXT := 'coach.andres.habitapp@gmail.com';
+  v_email_admin      TEXT := 'admin.carlos.habitapp@gmail.com';
   -- ──────────────────────────────────────────────────────────────────────────
 
   v_id_usuario       UUID;
@@ -44,9 +44,9 @@ DECLARE
   v_dia              INTEGER;
 BEGIN
   -- 1. Resolver IDs de los 3 usuarios por correo
-  SELECT idusuario INTO v_id_usuario      FROM gestion.usuarios WHERE LOWER(correo) = LOWER(v_email_usuario)    LIMIT 1;
-  SELECT idusuario INTO v_id_entrenador_u FROM gestion.usuarios WHERE LOWER(correo) = LOWER(v_email_entrenador) LIMIT 1;
-  SELECT idusuario INTO v_id_admin_u      FROM gestion.usuarios WHERE LOWER(correo) = LOWER(v_email_admin)      LIMIT 1;
+  SELECT idusuario INTO v_id_usuario      FROM gestion.usuarios WHERE LOWER(email) = LOWER(v_email_usuario)    LIMIT 1;
+  SELECT idusuario INTO v_id_entrenador_u FROM gestion.usuarios WHERE LOWER(email) = LOWER(v_email_entrenador) LIMIT 1;
+  SELECT idusuario INTO v_id_admin_u      FROM gestion.usuarios WHERE LOWER(email) = LOWER(v_email_admin)      LIMIT 1;
 
   IF v_id_usuario IS NULL THEN
     RAISE EXCEPTION 'No se encontró el usuario con correo: %', v_email_usuario;
@@ -240,10 +240,10 @@ BEGIN
 
   -- 10. Foros comunitarios y comentarios (para Comunidad y Moderación Admin)
   SELECT idforo INTO v_foro_1 FROM comunidad.foros
-   WHERE titulo = 'Consejos para mantener la racha en fines de semana' LIMIT 1;
+   WHERE titulo = 'Tips para mantener tu racha el fin de semana' LIMIT 1;
   IF v_foro_1 IS NULL THEN
     INSERT INTO comunidad.foros (titulo, descripcion, categoria, idusuario)
-    VALUES ('Consejos para mantener la racha en fines de semana', '¿Qué estrategias les funcionan mejor para no perder consistencia sábado y domingo?', 'Bienestar', v_id_usuario)
+    VALUES ('Tips para mantener tu racha el fin de semana', '¿Qué estrategias les funcionan mejor para no perder consistencia sábado y domingo?', 'Bienestar', v_id_usuario)
     RETURNING idforo INTO v_foro_1;
   END IF;
 
@@ -263,10 +263,10 @@ BEGIN
   -- 11. Notificación de ejemplo para el Usuario Demo
   IF NOT EXISTS (
     SELECT 1 FROM gestion.notificaciones
-     WHERE idusuario = v_id_usuario AND titulo = 'Nueva rutina asignada'
+     WHERE idusuario = v_id_usuario AND mensaje LIKE 'Tu entrenador te asignó%'
   ) THEN
-    INSERT INTO gestion.notificaciones (titulo, mensaje, tipo, leida, idusuario)
-    VALUES ('Nueva rutina asignada', 'Tu entrenador te asignó el Plan Energía Matutina 21 Días.', 'Recomendación', false, v_id_usuario);
+    INSERT INTO gestion.notificaciones (mensaje, tipo, leida, idusuario)
+    VALUES ('Tu entrenador te asignó el Plan Energía Matutina 21 Días.', 'Entrenador', false, v_id_usuario);
   END IF;
 
   RAISE NOTICE '✅ Seed QA completado exitosamente para Usuario (%), Entrenador (%) y Admin (%).',
